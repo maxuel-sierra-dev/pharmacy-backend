@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// Get a free hosted Postgres database in seconds: `npx create-db`
+//  url      = env("DATABASE_URL")
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+
+}
+
+model Employee {
+  ID_employee Int    @id @default(autoincrement())
+  name        String
+  last_name   String
+  post        String
+  phone       String
+  email       String
+
+  employeeAccess EmployeeAccess[]
+}
+
+model EmployeeAccess {
+  idCode          Int      @id @default(autoincrement()) @map("ID_codigo")
+  idEmployee      Int      @map("ID_employee")
+  code            String
+  generation_date DateTime @map("fecha_generado")
+  expiration_date DateTime @map("fecha_expiracion")
+  used            Boolean  @default(false)
+
+  employee Employee @relation(fields: [idEmployee], references: [ID_employee])
+
+  @@map("employee-access")
+}
+
+model Inventory {
+  ID_Inventory      Int       @id @default(autoincrement())
+  ID_Medicines      Int
+  Available_Quantity Int
+  Update_Date       DateTime
+
+  medicines         Medicines @relation(fields: [ID_Medicines], references: [ID_Medicines])
+
+  @@map("Inventory")
+}
+
+model Medicines {
+  ID_Medicines Int @id @default(autoincrement())
+
+  // Aquí los demás campos de medicamento
+  // name String
+  // price Float
+  // etc.
+
+  inventory Inventory[]
+
+  @@map("Medicines")
+}
